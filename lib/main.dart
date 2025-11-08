@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 void main() => runApp(const MyApp());
 
+////////////////////////////////////////////////////////////////////////////////
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -17,9 +19,12 @@ class MyApp extends StatelessWidget {
   }
 }
 
+////////////////////////////////////////////////////////////////////////////////
+
 class CategoryBarPage extends StatelessWidget {
   const CategoryBarPage({super.key});
 
+  ///
   // ===== カテゴリ（編集OK／順序が積み上げ順になる） =====
   static const List<String> categories = <String>[
     '食費',
@@ -34,6 +39,7 @@ class CategoryBarPage extends StatelessWidget {
     'その他',
   ];
 
+  ///
   // カテゴリごとの色
   static const List<Color> palette = <Color>[
     Color(0xFF8E24AA),
@@ -48,11 +54,12 @@ class CategoryBarPage extends StatelessWidget {
     Color(0xFF9E9E9E),
   ];
 
+  ///
   // =========================================================
   // 💡 データ本体： {1: {'食費': 12345, '交通費': 0, ...}, 2: {...}, ...}
   static final Map<int, Map<String, int>> monthlyData = _generateMonthlyData();
 
-  /// 12ヶ月分のカテゴリデータを自動生成
+  ///
   static Map<int, Map<String, int>> _generateMonthlyData() {
     final math.Random rnd = math.Random(42);
     final Map<int, Map<String, int>> map = <int, Map<String, int>>{};
@@ -72,10 +79,11 @@ class CategoryBarPage extends StatelessWidget {
     return map;
   }
 
+  ///
   // ignore: always_specify_types
   static final List<String> months = List.generate(12, (int i) => '${i + 1}月');
 
-  /// グラフ用データ生成
+  ///
   List<BarChartGroupData> _buildGroups() {
     final List<BarChartGroupData> groups = <BarChartGroupData>[];
 
@@ -107,6 +115,7 @@ class CategoryBarPage extends StatelessWidget {
     return groups;
   }
 
+  ///
   double get _maxY {
     double maxVal = 0;
     for (final Map<String, int> m in monthlyData.values) {
@@ -118,7 +127,7 @@ class CategoryBarPage extends StatelessWidget {
     return maxVal * 1.15; // 余白
   }
 
-  // X軸（月）
+  ///
   Widget _bottomTitles(double v, TitleMeta meta) {
     final int idx = v.toInt();
     if (idx < 0 || idx >= months.length) {
@@ -131,6 +140,7 @@ class CategoryBarPage extends StatelessWidget {
     );
   }
 
+  ///
   @override
   Widget build(BuildContext context) {
     final List<BarChartGroupData> groups = _buildGroups();
@@ -145,66 +155,66 @@ class CategoryBarPage extends StatelessWidget {
               const _Legend.fixed(labels: categories, colors: palette),
               const SizedBox(height: 12),
               Expanded(
-                child: Card(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 24, 12),
-                    child: BarChart(
-                      BarChartData(
-                        maxY: _maxY,
-                        barGroups: groups,
-                        gridData: FlGridData(
-                          drawVerticalLine: false,
-                          getDrawingHorizontalLine: (double v) => FlLine(
-                            color: Theme.of(context).colorScheme.outlineVariant.withOpacity(0.6),
-                            strokeWidth: 1,
-                          ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 24, 12),
+                  child: BarChart(
+                    BarChartData(
+                      maxY: _maxY,
+                      barGroups: groups,
+                      gridData: FlGridData(
+                        drawVerticalLine: false,
+                        getDrawingHorizontalLine: (double v) => FlLine(
+                          color: Theme.of(context).colorScheme.outlineVariant.withOpacity(0.6),
+                          strokeWidth: 1,
                         ),
-                        titlesData: FlTitlesData(
-                          topTitles: const AxisTitles(),
-                          rightTitles: const AxisTitles(),
-                          leftTitles: const AxisTitles(),
-                          bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 28,
-                              interval: 1,
-                              getTitlesWidget: _bottomTitles,
-                            ),
-                          ),
-                        ),
-                        barTouchData: BarTouchData(
-                          enabled: true,
-                          touchTooltipData: BarTouchTooltipData(
-                            fitInsideHorizontally: true,
-                            fitInsideVertically: true,
-                            tooltipMargin: 8,
-                            getTooltipItem:
-                                (BarChartGroupData group, int groupIndex, BarChartRodData rod, int rodIndex) {
-                                  final int month = groupIndex + 1;
-                                  final Map<String, int> data = monthlyData[month]!;
-                                  final List<MapEntry<String, int>> nonZero = data.entries
-                                      .where((MapEntry<String, int> e) => e.value > 0)
-                                      .toList();
-                                  final int total = nonZero.fold(0, (int p, MapEntry<String, int> e) => p + e.value);
-                                  final StringBuffer buf = StringBuffer()
-                                    ..writeln(months[groupIndex])
-                                    ..writeln('──────────────');
-                                  for (final MapEntry<String, int> e in nonZero) {
-                                    buf.writeln('${e.key}: ${e.value}');
-                                  }
-                                  buf.writeln('──────────────');
-                                  buf.writeln('合計: $total');
-                                  return BarTooltipItem(buf.toString(), const TextStyle(color: Colors.white));
-                                },
+                      ),
+                      titlesData: FlTitlesData(
+                        topTitles: const AxisTitles(),
+                        rightTitles: const AxisTitles(),
+                        leftTitles: const AxisTitles(),
+                        bottomTitles: AxisTitles(
+                          sideTitles: SideTitles(
+                            showTitles: true,
+                            reservedSize: 28,
+                            interval: 1,
+                            getTitlesWidget: _bottomTitles,
                           ),
                         ),
                       ),
-                      swapAnimationDuration: const Duration(milliseconds: 250),
+                      barTouchData: BarTouchData(
+                        enabled: true,
+                        touchTooltipData: BarTouchTooltipData(
+                          fitInsideHorizontally: true,
+                          fitInsideVertically: true,
+                          tooltipMargin: 8,
+                          getTooltipItem: (BarChartGroupData group, int groupIndex, BarChartRodData rod, int rodIndex) {
+                            final int month = groupIndex + 1;
+
+                            final Map<String, int> data = monthlyData[month]!;
+
+                            final List<MapEntry<String, int>> nonZero = data.entries
+                                .where((MapEntry<String, int> e) => e.value > 0)
+                                .toList();
+
+                            final int total = nonZero.fold(0, (int p, MapEntry<String, int> e) => p + e.value);
+
+                            final StringBuffer buf = StringBuffer()
+                              ..writeln(months[groupIndex])
+                              ..writeln('────────');
+
+                            for (final MapEntry<String, int> e in nonZero) {
+                              buf.writeln('${e.key}　${e.value}');
+                            }
+
+                            buf.writeln('────────');
+                            buf.writeln('合計: $total');
+
+                            return BarTooltipItem(buf.toString(), const TextStyle(fontSize: 10, color: Colors.white));
+                          },
+                        ),
+                      ),
                     ),
+                    swapAnimationDuration: const Duration(milliseconds: 250),
                   ),
                 ),
               ),
@@ -216,13 +226,15 @@ class CategoryBarPage extends StatelessWidget {
   }
 }
 
-/// 固定順凡例
+////////////////////////////////////////////////////////////////////////////////
+
 class _Legend extends StatelessWidget {
   const _Legend.fixed({required this.labels, required this.colors});
 
   final List<String> labels;
   final List<Color> colors;
 
+  ///
   @override
   Widget build(BuildContext context) {
     return Wrap(
@@ -234,9 +246,9 @@ class _Legend extends StatelessWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Container(width: 14, height: 14, color: colors[i]),
+            Container(width: 12, height: 12, color: colors[i]),
             const SizedBox(width: 6),
-            Text(labels[i]),
+            Text(labels[i], style: const TextStyle(fontSize: 10)),
           ],
         );
       }),
